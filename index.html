@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>FocusLab — Pomodoro + Stopwatch (Local)</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <h1>FocusLab</h1>
+      <div id="nyClock" class="ny-clock" aria-hidden="false">
+          <canvas id="analogNY" width="340" height="340"></canvas>
+          <div class="tz">NY: <span id="nyTime">--:--:--</span></div>
+        </div>
+      <div class="top-actions">
+        <button id="btnReports">Reports</button>
+        <button id="btnSettings">Settings</button>
+      </div>
+    </header>
+
+    <section id="mainView" class="view">
+      <div class="controller">
+        <div class="mode-row">
+          <div class="mode-block">
+            <label>Work</label>
+            <select id="workMode">
+              <option value="timer">Timer</option>
+              <option value="stopwatch">Stopwatch</option>
+            </select>
+            <div class="duration-settings">
+              <label>Duration (min): <input id="workDur" type="number" min="1" value="25"></label>
+            </div>
+          </div>
+
+          <div class="mode-block">
+            <label>Break</label>
+            <select id="breakMode">
+              <option value="timer">Timer</option>
+              <option value="stopwatch">Stopwatch</option>
+            </select>
+            <div class="duration-settings">
+              <label>Duration (min): <input id="breakDur" type="number" min="1" value="5"></label>
+            </div>
+          </div>
+        </div>
+
+        <div class="timer-display">
+          <div id="sessionLabel">Work • Timer</div>
+          <div class="big-display">
+            <div id="bigTime">25:00</div>
+            <div id="smallTime">.00</div>
+          </div>
+          <div class="controls">
+            <button id="startBtn">Start</button>
+            <button id="pauseBtn" disabled>Pause</button>
+            <button id="stopBtn" disabled>Stop</button>
+            <button id="resetBtn" disabled>Reset</button>
+            <button id="switchBtn">Switch</button>
+          </div>
+          <div class="session-meta">
+            <div>Mode: <span id="currentMode">timer</span></div>
+            <div>Saved sessions: <span id="sessionCount">0</span></div>
+            <div>Daily streak: <span id="dailyStreak">0</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="reportsView" class="view" style="display:none">
+      <button id="backBtn">← Back</button>
+      <h2>Reports & Stats</h2>
+      <div class="reports-controls">
+        <label>Type:
+          <select id="reportType">
+            <option value="work">Work</option>
+            <option value="break">Break</option>
+            <option value="both">Both</option>
+          </select>
+        </label>
+        <label>Range:
+          <select id="reportRange">
+            <option value="daily">Daily (last 5)</option>
+            <option value="weekly">Weekly (last 5)</option>
+            <option value="monthly">Monthly (last 5)</option>
+            <option value="yearly">Yearly (last 5)</option>
+          </select>
+        </label>
+        <button id="refreshReport">Refresh</button>
+      </div>
+
+      <div class="reports-area">
+        <div class="report-left">
+          <h3>Recent Sessions (latest 20)</h3>
+          <table id="sessionsTable">
+            <thead><tr><th>#</th><th>Type</th><th>Mode</th><th>Start</th><th>Duration</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="report-right">
+          <h3>Bar Chart (last 5)</h3>
+          <svg id="barChart" viewBox="0 0 600 300" preserveAspectRatio="xMidYMid meet"></svg>
+          <div class="stats-cards">
+            <div>Best (max work): <strong id="bestMax">0:00:00</strong></div>
+            <div>Worst (min work): <strong id="bestMin">0:00:00</strong></div>
+            <div>Total: <strong id="totalTime">0:00:00</strong></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer>FocusLab — localStorage demo. Open <em>index.html</em></footer>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
