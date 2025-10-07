@@ -31,51 +31,137 @@
   let swStart = 0, swElapsed = 0, raf=0;
 
   // ------------------ NY analog clock ------------------
-  const c = analog; const ctx = c.getContext('2d');
-  const cw = c.width, ch = c.height, cx = cw/2, cy = ch/2, rad = Math.min(cw,ch)/2 - 6;
-  function drawNY(now){
-    ctx.clearRect(0,0,cw,ch);
-    ctx.save(); ctx.translate(cx,cy);
-    // face
-    ctx.beginPath(); ctx.arc(0,0,rad,0,Math.PI*2); ctx.fillStyle='rgba(25, 7, 7, 0.02)'; ctx.fill();
-    // ticks
-    for(let i=0;i<60;i++){
-      const ang = i*(Math.PI*2/60);
-      const r1 = rad - (i%5?6:12), r2 = rad - 2;
-      ctx.beginPath(); ctx.moveTo(Math.cos(ang)*r1, Math.sin(ang)*r1); ctx.lineTo(Math.cos(ang)*r2, Math.sin(ang)*r2);
-      ctx.lineWidth = (i%5?1:2); ctx.strokeStyle='rgba(255,255,255,0.06)'; ctx.stroke();
+  // const c = analog; const ctx = c.getContext('2d');
+  // const cw = c.width, ch = c.height, cx = cw/2, cy = ch/2, rad = Math.min(cw,ch)/2 - 6;
+  // function drawNY(now){
+  //   ctx.clearRect(0,0,cw,ch);
+  //   ctx.save(); ctx.translate(cx,cy);
+  //   // face
+  //   ctx.beginPath(); ctx.arc(0,0,rad,0,Math.PI*2); ctx.fillStyle='rgba(25, 7, 7, 0.02)'; ctx.fill();
+  //   // ticks
+  //   for(let i=0;i<60;i++){
+  //     const ang = i*(Math.PI*2/60);
+  //     const r1 = rad - (i%5?6:12), r2 = rad - 2;
+  //     ctx.beginPath(); ctx.moveTo(Math.cos(ang)*r1, Math.sin(ang)*r1); ctx.lineTo(Math.cos(ang)*r2, Math.sin(ang)*r2);
+  //     ctx.lineWidth = (i%5?1:2); ctx.strokeStyle='rgba(255,255,255,0.06)'; ctx.stroke();
+  //   }
+  //   // numbers
+  //   ctx.font='12px system-ui'; ctx.fillStyle='rgba(200,220,255,0.8)'; ctx.textAlign='center'; ctx.textBaseline='middle';
+  //   for(let n=1;n<=12;n++){ const ang=(n-3)*(Math.PI*2/12); ctx.fillText(String(n), Math.cos(ang)*(rad-20), Math.sin(ang)*(rad-20)); }
+  //   // hands using provided time
+  //   const sec = now.getSeconds() + now.getMilliseconds()/1000;
+  //   const min = now.getMinutes() + sec/60;
+  //   const hr = (now.getHours()%12) + min/60;
+  //   drawHand(hr*(Math.PI*2/12), rad*0.5, 5);
+  //   drawHand(min*(Math.PI*2/60), rad*0.72, 3);
+  //   drawHand(sec*(Math.PI*2/60), rad*0.86, 1.5, 'rgba(240,100,100,0.9)');
+  //   ctx.beginPath(); ctx.arc(0,0,4,0,Math.PI*2); ctx.fillStyle='rgba(255,255,255,0.9)'; ctx.fill();
+  //   ctx.restore();
+
+  //   function drawHand(angle,len,width,color='rgba(200,220,255,0.95)'){ ctx.beginPath(); ctx.lineWidth=width; ctx.lineCap='round'; ctx.strokeStyle=color; ctx.moveTo(0,0); ctx.rotate(angle); ctx.lineTo(len,0); ctx.stroke(); ctx.rotate(-angle); }
+  // }
+
+  // function tickNY(){
+  //   // get NY time
+  //   const now = new Date();
+  //   const nyStr = now.toLocaleString('en-US', {timeZone:'America/New_York', hour12:false, hour:'2-digit', minute:'2-digit', second:'2-digit'});
+  //   // build Date object for NY by parsing parts to keep ms accurate
+  //   const parts = new Intl.DateTimeFormat('en-US', {timeZone:'America/New_York', hour12:false, year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', second:'2-digit'}).formatToParts(now);
+  //   const obj = {}; parts.forEach(p=>obj[p.type]=p.value);
+  //   const nyDate = new Date(`${obj.year}-${obj.month}-${obj.day}T${obj.hour}:${obj.minute}:${obj.second}Z`);
+  //   // display digital and draw
+  //   nyTimeEl.textContent = nyStr;
+  //   drawNY(nyDate);
+  //   requestAnimationFrame(tickNY);
+  // }
+
+  // requestAnimationFrame(tickNY);
+
+  var canvas = document.getElementById("canvas");
+  var ctx = canvas.getContext("2d");
+  var radius = canvas.height / 2;
+  ctx.translate(radius, radius);
+  radius = radius * 0.90;
+  // drawClock();
+  setInterval(drawClock, 1000);
+
+  function drawClock() {
+    drawFace(ctx, radius);
+    drawNumbers(ctx, radius);
+    drawTime(ctx, radius);
+  }
+
+
+  function drawFace(ctx, radius) {
+    var grad;
+    ctx.beginPath();
+    ctx.arc(0,0, radius, 0, 2 * Math.PI);
+    ctx.fillStyle = "white";
+    ctx.fill();
+    
+    grad = ctx.createRadialGradient(0,0,radius * 0.95, 0,0, radius * 1.05);
+    grad.addColorStop(0, '#333');
+    grad.addColorStop(0.5, 'white');
+    grad.addColorStop(1, '#333');
+    ctx.strokeStyle = grad;
+    ctx.lineWidth = radius * 0.1;
+    ctx.stroke();
+    
+    ctx.beginPath();
+    ctx.arc(0,0, radius * 0.1, 0, 2 * Math.PI);
+    ctx.fillStyle = '#333';
+    ctx.fill();
+    
+  }
+
+  function drawNumbers(ctx, radius) {
+    var ang;
+    var num;
+    ctx.font = radius * 0.15 + "px arial";
+    ctx.textBaseline = "middle";
+    ctx.textAlign = "center";
+    for(num = 1; num < 13; num++) {
+      ang = num * Math.PI / 6;
+      ctx.rotate(ang);
+      ctx.translate(0, -radius * 0.85);
+      ctx.rotate(-ang);
+      ctx.fillText(num.toString(), 0, 0);
+      ctx.rotate(ang);
+      ctx.translate(0, radius * 0.85);
+      ctx.rotate(-ang);
+      
     }
-    // numbers
-    ctx.font='12px system-ui'; ctx.fillStyle='rgba(200,220,255,0.8)'; ctx.textAlign='center'; ctx.textBaseline='middle';
-    for(let n=1;n<=12;n++){ const ang=(n-3)*(Math.PI*2/12); ctx.fillText(String(n), Math.cos(ang)*(rad-20), Math.sin(ang)*(rad-20)); }
-    // hands using provided time
-    const sec = now.getSeconds() + now.getMilliseconds()/1000;
-    const min = now.getMinutes() + sec/60;
-    const hr = (now.getHours()%12) + min/60;
-    drawHand(hr*(Math.PI*2/12), rad*0.5, 5);
-    drawHand(min*(Math.PI*2/60), rad*0.72, 3);
-    drawHand(sec*(Math.PI*2/60), rad*0.86, 1.5, 'rgba(240,100,100,0.9)');
-    ctx.beginPath(); ctx.arc(0,0,4,0,Math.PI*2); ctx.fillStyle='rgba(255,255,255,0.9)'; ctx.fill();
-    ctx.restore();
-
-    function drawHand(angle,len,width,color='rgba(200,220,255,0.95)'){ ctx.beginPath(); ctx.lineWidth=width; ctx.lineCap='round'; ctx.strokeStyle=color; ctx.moveTo(0,0); ctx.rotate(angle); ctx.lineTo(len,0); ctx.stroke(); ctx.rotate(-angle); }
   }
 
-  function tickNY(){
-    // get NY time
-    const now = new Date();
-    const nyStr = now.toLocaleString('en-US', {timeZone:'America/New_York', hour12:false, hour:'2-digit', minute:'2-digit', second:'2-digit'});
-    // build Date object for NY by parsing parts to keep ms accurate
-    const parts = new Intl.DateTimeFormat('en-US', {timeZone:'America/New_York', hour12:false, year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', second:'2-digit'}).formatToParts(now);
-    const obj = {}; parts.forEach(p=>obj[p.type]=p.value);
-    const nyDate = new Date(`${obj.year}-${obj.month}-${obj.day}T${obj.hour}:${obj.minute}:${obj.second}Z`);
-    // display digital and draw
-    nyTimeEl.textContent = nyStr;
-    drawNY(nyDate);
-    requestAnimationFrame(tickNY);
+  function drawTime(ctx, radius) {
+    var now = new Date();
+    var hour = now.getHours();
+    var minute = now.getMinutes();
+    var second = now.getSeconds();
+    // hour
+    hour = hour%12;
+    hour = (hour*Math.PI/6) + (minute*Math.PI/(6*60)) + (second*Math.PI/(360*60));
+    drawHand(ctx, hour, radius*0.5, radius*0.07);
+    
+    // minute
+    minute = (minute*Math.PI/30) + (second*Math.PI/(30*60));
+    drawHand(ctx, minute, radius*0.8, radius*0.07);
+    
+    // second
+    second = (second*Math.PI/30);
+    drawHand(ctx, second, radius*0.9, radius*0.02);
   }
 
-  requestAnimationFrame(tickNY);
+  function drawHand(ctx, pos, length, width) {
+    ctx.beginPath();
+    ctx.lineWidth = width;
+    ctx.lineCap = "round";
+    ctx.moveTo(0,0);
+    ctx.rotate(pos);
+    ctx.lineTo(0, -length);
+    ctx.stroke();
+    ctx.rotate(-pos);
+  }
 
   // ------------------ Storage ------------------
   function loadSessions(){ return JSON.parse(localStorage.getItem(STORAGE.SESS) || '[]'); }
