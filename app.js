@@ -22,7 +22,7 @@
   const sessionsTableBody = $('#sessionsTable tbody');
   const reportType = $('#reportType'), reportRange = $('#reportRange'), refreshReport = $('#refreshReport');
   const barChart = $('#barChart'), bestMaxEl = $('#bestMax'), bestMinEl = $('#bestMin'), totalTimeEl = $('#totalTime');
-
+  const settingsView = $('#settingsView');
   // state
   let slot = 'work'; // 'work' or 'break'
   let running = false, paused = false;
@@ -31,52 +31,6 @@
   let swStart = 0, swElapsed = 0, raf=0;
 
   // ------------------ NY analog clock ------------------
-  // const c = analog; const ctx = c.getContext('2d');
-  // const cw = c.width, ch = c.height, cx = cw/2, cy = ch/2, rad = Math.min(cw,ch)/2 - 6;
-  // function drawNY(now){
-  //   ctx.clearRect(0,0,cw,ch);
-  //   ctx.save(); ctx.translate(cx,cy);
-  //   // face
-  //   ctx.beginPath(); ctx.arc(0,0,rad,0,Math.PI*2); ctx.fillStyle='rgba(25, 7, 7, 0.02)'; ctx.fill();
-  //   // ticks
-  //   for(let i=0;i<60;i++){
-  //     const ang = i*(Math.PI*2/60);
-  //     const r1 = rad - (i%5?6:12), r2 = rad - 2;
-  //     ctx.beginPath(); ctx.moveTo(Math.cos(ang)*r1, Math.sin(ang)*r1); ctx.lineTo(Math.cos(ang)*r2, Math.sin(ang)*r2);
-  //     ctx.lineWidth = (i%5?1:2); ctx.strokeStyle='rgba(255,255,255,0.06)'; ctx.stroke();
-  //   }
-  //   // numbers
-  //   ctx.font='12px system-ui'; ctx.fillStyle='rgba(200,220,255,0.8)'; ctx.textAlign='center'; ctx.textBaseline='middle';
-  //   for(let n=1;n<=12;n++){ const ang=(n-3)*(Math.PI*2/12); ctx.fillText(String(n), Math.cos(ang)*(rad-20), Math.sin(ang)*(rad-20)); }
-  //   // hands using provided time
-  //   const sec = now.getSeconds() + now.getMilliseconds()/1000;
-  //   const min = now.getMinutes() + sec/60;
-  //   const hr = (now.getHours()%12) + min/60;
-  //   drawHand(hr*(Math.PI*2/12), rad*0.5, 5);
-  //   drawHand(min*(Math.PI*2/60), rad*0.72, 3);
-  //   drawHand(sec*(Math.PI*2/60), rad*0.86, 1.5, 'rgba(240,100,100,0.9)');
-  //   ctx.beginPath(); ctx.arc(0,0,4,0,Math.PI*2); ctx.fillStyle='rgba(255,255,255,0.9)'; ctx.fill();
-  //   ctx.restore();
-
-  //   function drawHand(angle,len,width,color='rgba(200,220,255,0.95)'){ ctx.beginPath(); ctx.lineWidth=width; ctx.lineCap='round'; ctx.strokeStyle=color; ctx.moveTo(0,0); ctx.rotate(angle); ctx.lineTo(len,0); ctx.stroke(); ctx.rotate(-angle); }
-  // }
-
-  // function tickNY(){
-  //   // get NY time
-  //   const now = new Date();
-  //   const nyStr = now.toLocaleString('en-US', {timeZone:'America/New_York', hour12:false, hour:'2-digit', minute:'2-digit', second:'2-digit'});
-  //   // build Date object for NY by parsing parts to keep ms accurate
-  //   const parts = new Intl.DateTimeFormat('en-US', {timeZone:'America/New_York', hour12:false, year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', second:'2-digit'}).formatToParts(now);
-  //   const obj = {}; parts.forEach(p=>obj[p.type]=p.value);
-  //   const nyDate = new Date(`${obj.year}-${obj.month}-${obj.day}T${obj.hour}:${obj.minute}:${obj.second}Z`);
-  //   // display digital and draw
-  //   nyTimeEl.textContent = nyStr;
-  //   drawNY(nyDate);
-  //   requestAnimationFrame(tickNY);
-  // }
-
-  // requestAnimationFrame(tickNY);
-
   var canvas = document.getElementById("canvas");
   var ctx = canvas.getContext("2d");
   var radius = canvas.height / 2;
@@ -90,7 +44,6 @@
     drawNumbers(ctx, radius);
     drawTime(ctx, radius);
   }
-
 
   function drawFace(ctx, radius) {
     var grad;
@@ -135,6 +88,8 @@
 
   function drawTime(ctx, radius) {
     var now = new Date();
+    nyTimeEl.textContent = now;
+    //.toLocaleTimeString('en-US', {timeZone:'America/New_York', hour12:false, hour:'2-digit', minute:'2-digit', second:'2-digit'});
     var hour = now.getHours();
     var minute = now.getMinutes();
     var second = now.getSeconds();
@@ -188,11 +143,19 @@
     const ss = total%60;
     return `${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}:${String(ss).padStart(2,'0')}`;
   }
+  // function formatMinSec(ms){
+  //   const totalSec = Math.floor(ms/1000);
+  //   const mm = Math.floor(totalSec/60);
+  //   const ss = totalSec%60;
+  //   return `${String(mm).padStart(2,'0')}:${String(ss).padStart(2,'0')}`;
+  // }
+
   function formatMinSec(ms){
-    const totalSec = Math.floor(ms/1000);
-    const mm = Math.floor(totalSec/60);
-    const ss = totalSec%60;
-    return `${String(mm).padStart(2,'0')}:${String(ss).padStart(2,'0')}`;
+    const total = Math.round(ms/1000);
+    const hh = Math.floor(total/3600);
+    const mm = Math.floor((total%3600)/60);
+    const ss = total%60;
+    return `${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}:${String(ss).padStart(2,'0')}`;
   }
 
   function updateUICounts(){
@@ -403,8 +366,11 @@
   }
 
   // ------------------ UI wiring ------------------
-  btnReports.addEventListener('click', ()=>{ mainView.style.display='none'; reportsView.style.display='block'; renderReports(); });
-  backBtn.addEventListener('click', ()=>{ reportsView.style.display='none'; mainView.style.display='block'; });
+  btnReports.addEventListener('click', ()=>{ settingsView.style.display='none'; mainView.style.display='none'; reportsView.style.display='block'; renderReports(); });
+  backBtn.addEventListener('click', ()=>{ settingsView.style.display='none';reportsView.style.display='none'; mainView.style.display='block'; });
+
+  btnSettings.addEventListener('click', ()=>{ reportsView.style.display='none'; mainView.style.display='none'; settingsView.style.display='block'; renderReports(); });
+  backBtn1.addEventListener('click', ()=>{ reportsView.style.display='none'; settingsView.style.display='none'; mainView.style.display='block'; });
 
   refreshReport.addEventListener('click', renderReports);
 
